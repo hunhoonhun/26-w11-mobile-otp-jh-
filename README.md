@@ -18,7 +18,7 @@ VS Code에서 AI 도움을 받아 기존 구현을 실습 완성 기준과 대�
 
 - 로컬 미리보기: http://127.0.0.1:5211/
 - Netlify 배포 URL: 아직 배포하지 않음
-- GitHub Pages 배포 URL: 아직 배포하지 않음
+- GitHub Pages 배포 URL: https://hunhoonhun.github.io/26-w11-mobile-otp-jh-/
 
 ## 나만의 확장 기능
 
@@ -30,3 +30,4 @@ VS Code에서 AI 도움을 받아 기존 구현을 실습 완성 기준과 대�
 - `npm run lint`: 통과
 - 브라우저 코드 일치·불일치 입력 확인, 외부 네트워크 요청 없음, 375px 화면 가로 넘침 없음
 - 실제 스마트폰 QR 스캔: 미검증
+- GitHub Pages에서 화면 제공 확인; Netlify 이중 배포는 아직 완료하지 않음

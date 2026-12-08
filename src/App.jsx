@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   QrCode,
-  Lock,
   Check,
   Scan,
   ShieldAlert,
@@ -25,6 +24,9 @@ function App() {
   const [currentOtp, setCurrentOtp] = useState('')
   const [timeLeft, setTimeLeft] = useState(null)
   const [otpError, setOtpError] = useState('')
+  const [otpInput, setOtpInput] = useState('')
+  const [verificationMessage, setVerificationMessage] = useState('')
+  const [verificationError, setVerificationError] = useState('')
 
   // 경합 조건(Race condition) 방지 및 중복 연산 방지용 ref
   const latestStepRef = useRef(null)
@@ -42,6 +44,9 @@ function App() {
     try {
       setKeyError('')
       setOtpError('')
+      setOtpInput('')
+      setVerificationMessage('')
+      setVerificationError('')
       const newSecret = generateSecret(20)
       setSecretKey(newSecret)
     } catch (err) {
@@ -49,6 +54,38 @@ function App() {
         err instanceof Error
           ? `비밀키 생성에 실패했습니다: ${err.message}`
           : '비밀키 생성 중 알 수 없는 오류가 발생했습니다.'
+      )
+    }
+  }
+
+  const handleVerifyOtp = async (event) => {
+    event.preventDefault()
+    setVerificationMessage('')
+    setVerificationError('')
+
+    if (!secretKey) {
+      setVerificationError('먼저 학습용 비밀키를 생성해 주세요.')
+      return
+    }
+
+    const candidate = otpInput.trim()
+    if (!/^[0-9]{6}$/.test(candidate)) {
+      setVerificationError('인증번호 6자리를 입력해 주세요.')
+      return
+    }
+
+    try {
+      const expectedOtp = await generateTOTP(secretKey, Date.now())
+      if (candidate === expectedOtp) {
+        setVerificationMessage('인증번호가 일치합니다. 두 기기가 동기화되었습니다.')
+      } else {
+        setVerificationError('인증번호가 일치하지 않습니다. 스마트폰 시각과 현재 코드를 확인해 주세요.')
+      }
+    } catch (err) {
+      setVerificationError(
+        err instanceof Error
+          ? `인증번호 확인에 실패했습니다: ${err.message}`
+          : '인증번호를 확인하는 중 오류가 발생했습니다.'
       )
     }
   }
@@ -278,7 +315,7 @@ function App() {
           </div>
         </article>
 
-        {/* 카드 3: 인증번호 확인하기 (다음 단계 예정) */}
+        {/* 카드 3: 스마트폰에 표시된 OTP 확인 */}
         <article className="card">
           <div className="card-header">
             <div className="card-icon-wrap">
@@ -290,28 +327,58 @@ function App() {
             </div>
           </div>
           <p className="card-desc">
-            스마트폰 인증 앱 화면에 나타난 6자리 OTP 번호를 직접 입력하여,
-            두 기기가 동일한 시간에 정확히 동기화되었는지 검증합니다.
+            스마트폰 인증 앱에 표시된 6자리 번호를 입력해 이 브라우저의 번호와 비교합니다.
           </p>
-          <div className="card-inner-box">
+          <form className="card-inner-box" onSubmit={handleVerifyOtp}>
             <div className="input-placeholder-box">
-              <span className="card-inner-label">인증번호 입력</span>
+              <label className="card-inner-label" htmlFor="otp-code-input">
+                스마트폰 인증 앱의 6자리 번호
+              </label>
               <input
                 type="text"
-                disabled
+              id="otp-code-input"
+              name="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              enterKeyHint="done"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              required
                 placeholder="------"
                 className="dummy-input"
-                aria-label="인증번호 6자리"
+              aria-describedby={verificationError ? 'otp-input-help otp-verification-error' : 'otp-input-help'}
+              aria-invalid={Boolean(verificationError)}
+              value={otpInput}
+              onChange={(event) => {
+                setOtpInput(event.target.value)
+                setVerificationMessage('')
+                setVerificationError('')
+              }}
+              onInvalid={(event) => {
+                event.currentTarget.setCustomValidity('인증번호 6자리 숫자를 입력해 주세요.')
+                setVerificationError('인증번호 6자리 숫자를 입력해 주세요.')
+              }}
+              onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
-              <span className="card-inner-value">
-                검증 로직 연결 대기 중 (다음 단계에서 연결)
+              <span className="card-inner-value" id="otp-input-help">
+                비밀키를 생성한 뒤 현재 표시 중인 코드와 비교합니다.
               </span>
             </div>
-          </div>
-          <button type="button" disabled className="btn-disabled">
-            <Lock size={15} />
-            인증번호 확인 (다음 단계에서 연결합니다)
-          </button>
+            {verificationError && (
+              <p className="otp-error-msg" id="otp-verification-error" role="alert">
+                {verificationError}
+              </p>
+            )}
+            {verificationMessage && (
+              <p className="verification-success" role="status">
+                {verificationMessage}
+              </p>
+            )}
+            <button type="submit" className="btn-primary" disabled={!secretKey || !currentOtp}>
+              <Check size={15} />
+              인증번호 확인
+            </button>
+          </form>
         </article>
       </main>
 

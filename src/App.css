@@ -319,9 +319,29 @@
   font-size: 1.5rem;
   letter-spacing: 0.3em;
   text-indent: 0.3em;
+  color: var(--text-primary);
+  cursor: text;
+}
+
+.dummy-input:focus-visible {
+  outline: 3px solid var(--accent-mint);
+  outline-offset: 3px;
+}
+
+.dummy-input:disabled {
   color: var(--text-muted);
   cursor: not-allowed;
-  outline: none;
+}
+
+.verification-success {
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid rgba(0, 255, 204, 0.3);
+  border-radius: 8px;
+  background: rgba(0, 255, 204, 0.08);
+  color: var(--accent-mint);
+  padding: 8px 12px;
+  text-align: center;
 }
 
 /* Progress Bar & Timer Area */
@@ -459,6 +479,12 @@
   background-color: var(--accent-mint-hover);
   box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
   transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .btn-primary:active {
